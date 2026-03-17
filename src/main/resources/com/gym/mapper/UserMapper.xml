@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gym.mapper.UserMapper">
+
+    <select id="findWithConditions" resultType="com.gym.entity.User">
+        SELECT id, username, phone, gender, balance, points, notes, created_at, updated_at
+        FROM gym_users
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (username LIKE CONCAT('%', #{params.keywords}, '%')
+                OR phone LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.gender != null">
+                AND gender = #{params.gender}
+            </if>
+            <if test="params.minBalance != null">
+                AND balance &gt;= #{params.minBalance}
+            </if>
+            <if test="params.maxBalance != null">
+                AND balance &lt;= #{params.maxBalance}
+            </if>
+            <if test="params.minPoints != null">
+                AND points &gt;= #{params.minPoints}
+            </if>
+            <if test="params.maxPoints != null">
+                AND points &lt;= #{params.maxPoints}
+            </if>
+            <if test="params.startDate != null and params.startDate != ''">
+                AND DATE(created_at) &gt;= #{params.startDate}
+            </if>
+            <if test="params.endDate != null and params.endDate != ''">
+                AND DATE(created_at) &lt;= #{params.endDate}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        <if test="params.pageSize != null and params.pageSize > 0">
+            LIMIT #{params.pageSize}
+            <if test="params.pageNo != null and params.pageNo > 0">
+                OFFSET #{params.offset}
+            </if>
+        </if>
+    </select>
+
+    <select id="countWithConditions" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM gym_users
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (username LIKE CONCAT('%', #{params.keywords}, '%')
+                OR phone LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.gender != null">
+                AND gender = #{params.gender}
+            </if>
+            <if test="params.minBalance != null">
+                AND balance &gt;= #{params.minBalance}
+            </if>
+            <if test="params.maxBalance != null">
+                AND balance &lt;= #{params.maxBalance}
+            </if>
+            <if test="params.minPoints != null">
+                AND points &gt;= #{params.minPoints}
+            </if>
+            <if test="params.maxPoints != null">
+                AND points &lt;= #{params.maxPoints}
+            </if>
+            <if test="params.startDate != null and params.startDate != ''">
+                AND DATE(created_at) &gt;= #{params.startDate}
+            </if>
+            <if test="params.endDate != null and params.endDate != ''">
+                AND DATE(created_at) &lt;= #{params.endDate}
+            </if>
+        </where>
+    </select>
+
+</mapper>

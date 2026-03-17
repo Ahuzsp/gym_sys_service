@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gym.mapper.StaffMapper">
+
+    <insert id="register" parameterType="com.gym.entity.StaffUser"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into gym_staffs (username, password, real_name,
+                               avatar, role_type, introduction,
+                               tags, status, created_at, updated_at)
+        values (#{username}, #{password}, #{realName},
+                #{avatar}, #{roleType}, #{introduction},
+                #{tagsStr}, #{status}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="selectStaffsWithConditions" resultType="com.gym.entity.StaffUser">
+        SELECT id, username, real_name, avatar, role_type, introduction,
+               tags AS tagsStr, status, created_at, updated_at
+        FROM gym_staffs
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (username LIKE CONCAT('%', #{params.keywords}, '%')
+                OR real_name LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.roleType != null">
+                AND role_type = #{params.roleType}
+            </if>
+            <if test="params.status != null">
+                AND status = #{params.status}
+            </if>
+            <if test="params.tags != null and params.tags.size() > 0">
+                AND (
+                <foreach collection="params.tags" item="tag" separator=" OR ">
+                    JSON_CONTAINS(tags, CAST(#{tag} AS JSON))
+                </foreach>
+                )
+            </if>
+        </where>
+        ORDER BY created_at ASC
+        <if test="params.pageSize != null and params.pageSize > 0">
+            LIMIT #{params.pageSize}
+            <if test="params.pageNo != null and params.pageNo > 0">
+                OFFSET #{params.offset}
+            </if>
+        </if>
+    </select>
+
+    <select id="countStaffsWithConditions" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM gym_staffs
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (username LIKE CONCAT('%', #{params.keywords}, '%')
+                OR real_name LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.roleType != null">
+                AND role_type = #{params.roleType}
+            </if>
+            <if test="params.status != null">
+                AND status = #{params.status}
+            </if>
+            <if test="params.tags != null and params.tags.size() > 0">
+                AND (
+                <foreach collection="params.tags" item="tag" separator=" OR ">
+                    JSON_CONTAINS(tags, CAST(#{tag} AS JSON))
+                </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+</mapper>

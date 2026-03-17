@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gym.mapper.BookingMapper">
+
+  <resultMap id="BookingResultMap" type="com.gym.entity.Booking">
+    <id column="id" property="id"/>
+    <result column="user_id" property="userId"/>
+    <result column="schedule_id" property="scheduleId"/>
+    <result column="status" property="status"/>
+    <result column="cancel_reason" property="cancelReason"/>
+    <result column="created_at" property="createdAt"/>
+    <result column="updated_at" property="updatedAt"/>
+    <result column="cancel_time" property="cancelTime"/>
+
+    <!-- 关联会员信息 -->
+    <association property="user" javaType="com.gym.entity.User">
+      <id column="user_id" property="id"/>
+      <result column="user_username" property="username"/>
+      <result column="user_phone" property="phone"/>
+      <result column="user_gender" property="gender"/>
+      <result column="user_balance" property="balance"/>
+      <result column="user_points" property="points"/>
+      <result column="user_notes" property="notes"/>
+      <result column="user_created_at" property="createdAt"/>
+      <result column="user_updated_at" property="updatedAt"/>
+    </association>
+
+    <!-- 关联排期信息 -->
+    <association property="schedule" javaType="com.gym.entity.Schedule">
+      <id column="schedule_id" property="id"/>
+      <result column="schedule_date" property="scheduleDate"/>
+      <result column="start_time" property="startTime"/>
+      <result column="end_time" property="endTime"/>
+      <result column="max_participants" property="maxParticipants"/>
+      <result column="current_participants" property="currentParticipants"/>
+      <result column="schedule_status" property="status"/>
+      <result column="schedule_created_at" property="createdAt"/>
+      <result column="schedule_updated_at" property="updatedAt"/>
+
+      <!-- 关联课程信息 -->
+      <association property="course" javaType="com.gym.entity.Course">
+        <id column="course_id" property="id"/>
+        <result column="course_name" property="name"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="duration" property="duration"/>
+        <result column="calories" property="calories"/>
+        <result column="description" property="description"/>
+        <result column="course_created_at" property="createdAt"/>
+        <result column="course_updated_at" property="updatedAt"/>
+      </association>
+
+      <!-- 关联教练信息 -->
+      <association property="coach" javaType="com.gym.entity.StaffUser">
+        <id column="coach_id" property="id"/>
+        <result column="coach_username" property="username"/>
+        <result column="coach_role_type" property="roleType"/>
+      </association>
+    </association>
+  </resultMap>
+
+  <!-- 分页查询预约记录 -->
+  <select id="selectBookingsByPage" resultMap="BookingResultMap">
+    SELECT
+      b.id,
+      b.user_id,
+      b.schedule_id,
+      b.status,
+      b.cancel_reason,
+      b.created_at,
+      b.updated_at,
+      b.cancel_time,
+
+      u.username AS user_username,
+      u.phone AS user_phone,
+      u.gender AS user_gender,
+      u.balance AS user_balance,
+      u.points AS user_points,
+      u.notes AS user_notes,
+      u.created_at AS user_created_at,
+      u.updated_at AS user_updated_at,
+
+      s.schedule_date,
+      s.start_time,
+      s.end_time,
+      s.max_participants,
+      s.current_participants,
+      s.status AS schedule_status,
+      s.created_at AS schedule_created_at,
+      s.updated_at AS schedule_updated_at,
+
+      c.id AS course_id,
+      c.name AS course_name,
+      c.cover_url,
+      c.duration,
+      c.calories,
+      c.description,
+      c.created_at AS course_created_at,
+      c.updated_at AS course_updated_at,
+
+      st.id AS coach_id,
+      st.real_name AS coach_username,
+      st.role_type AS coach_role_type
+
+    FROM gym_bookings b
+    LEFT JOIN gym_users u ON b.user_id = u.id
+    LEFT JOIN gym_schedules s ON b.schedule_id = s.id
+    LEFT JOIN gym_courses c ON s.course_id = c.id
+    LEFT JOIN gym_staffs st ON s.coach_id = st.id
+
+    <where>
+      <if test="params.userId != null">
+        AND b.user_id = #{params.userId}
+      </if>
+      <if test="params.startTime != null">
+        AND b.created_at &gt;= #{params.startTime}
+      </if>
+      <if test="params.endTime != null">
+        AND b.created_at &lt;= #{params.endTime}
+      </if>
+      <if test="params.status != null">
+        AND b.status = #{params.status}
+      </if>
+    </where>
+
+    ORDER BY b.created_at DESC
+    LIMIT #{params.offset}, #{params.limit}
+  </select>
+
+  <!-- 查询预约总数 -->
+  <select id="countBookingsByPage" resultType="int">
+    SELECT COUNT(*)
+    FROM gym_bookings b
+    <where>
+      <if test="params.userId != null">
+        AND b.user_id = #{params.userId}
+      </if>
+      <if test="params.startTime != null">
+        AND b.created_at &gt;= #{params.startTime}
+      </if>
+      <if test="params.endTime != null">
+        AND b.created_at &lt;= #{params.endTime}
+      </if>
+      <if test="params.status != null">
+        AND b.status = #{params.status}
+      </if>
+    </where>
+  </select>
+
+  <!-- 根据ID查询预约 -->
+  <select id="selectById" resultMap="BookingResultMap">
+    SELECT
+      b.id,
+      b.user_id,
+      b.schedule_id,
+      b.status,
+      b.cancel_reason,
+      b.created_at,
+      b.updated_at,
+      b.cancel_time,
+
+      u.username AS user_username,
+      u.phone AS user_phone,
+      u.gender AS user_gender,
+      u.balance AS user_balance,
+      u.points AS user_points,
+      u.notes AS user_notes,
+      u.created_at AS user_created_at,
+      u.updated_at AS user_updated_at,
+
+      s.schedule_date,
+      s.start_time,
+      s.end_time,
+      s.max_participants,
+      s.current_participants,
+      s.status AS schedule_status,
+      s.created_at AS schedule_created_at,
+      s.updated_at AS schedule_updated_at,
+
+      c.id AS course_id,
+      c.name AS course_name,
+      c.cover_url,
+      c.duration,
+      c.calories,
+      c.description,
+      c.created_at AS course_created_at,
+      c.updated_at AS course_updated_at,
+
+      st.id AS coach_id,
+      st.real_name AS coach_username,
+      st.role_type AS coach_role_type
+
+    FROM gym_bookings b
+    LEFT JOIN gym_users u ON b.user_id = u.id
+    LEFT JOIN gym_schedules s ON b.schedule_id = s.id
+    LEFT JOIN gym_courses c ON s.course_id = c.id
+    LEFT JOIN gym_staffs st ON s.coach_id = st.id
+    WHERE b.id = #{id}
+  </select>
+
+  <!-- 查询会员是否已预约某个排期 -->
+  <select id="selectByUserIdAndScheduleId" resultMap="BookingResultMap">
+    SELECT *
+    FROM gym_bookings
+    WHERE user_id = #{userId} AND schedule_id = #{scheduleId}
+  </select>
+
+  <!-- 新增预约 -->
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO gym_bookings (user_id, schedule_id, status, cancel_reason, cancel_time)
+    VALUES (#{userId}, #{scheduleId}, #{status}, #{cancelReason}, #{cancelTime})
+  </insert>
+
+  <!-- 更新预约 -->
+  <update id="update">
+    UPDATE gym_bookings
+    <set>
+      <if test="status != null">
+        status = #{status},
+      </if>
+      <if test="cancelReason != null">
+        cancel_reason = #{cancelReason},
+      </if>
+      <if test="cancelTime != null">
+        cancel_time = #{cancelTime},
+      </if>
+    </set>
+    WHERE id = #{id}
+  </update>
+
+  <!-- 删除预约 -->
+  <delete id="delete">
+    DELETE FROM gym_bookings WHERE id = #{id}
+  </delete>
+
+</mapper>

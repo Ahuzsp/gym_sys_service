@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gym.mapper.CourseMapper">
+
+    <select id="findWithConditions" resultType="com.gym.entity.Course">
+        SELECT id, name, cover_url AS coverUrl, duration, calories, description, created_at, updated_at
+        FROM gym_courses
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (name LIKE CONCAT('%', #{params.keywords}, '%')
+                OR description LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.minDuration != null">
+                AND duration &gt;= #{params.minDuration}
+            </if>
+            <if test="params.maxDuration != null">
+                AND duration &lt;= #{params.maxDuration}
+            </if>
+            <if test="params.minCalories != null">
+                AND calories &gt;= #{params.minCalories}
+            </if>
+            <if test="params.maxCalories != null">
+                AND calories &lt;= #{params.maxCalories}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        <if test="params.pageSize != null and params.pageSize > 0">
+            LIMIT #{params.pageSize}
+            <if test="params.pageNo != null and params.pageNo > 0">
+                OFFSET #{params.offset}
+            </if>
+        </if>
+    </select>
+
+    <select id="countWithConditions" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM gym_courses
+        <where>
+            <if test="params.keywords != null and params.keywords != ''">
+                AND (name LIKE CONCAT('%', #{params.keywords}, '%')
+                OR description LIKE CONCAT('%', #{params.keywords}, '%'))
+            </if>
+            <if test="params.minDuration != null">
+                AND duration &gt;= #{params.minDuration}
+            </if>
+            <if test="params.maxDuration != null">
+                AND duration &lt;= #{params.maxDuration}
+            </if>
+            <if test="params.minCalories != null">
+                AND calories &gt;= #{params.minCalories}
+            </if>
+            <if test="params.maxCalories != null">
+                AND calories &lt;= #{params.maxCalories}
+            </if>
+        </where>
+    </select>
+
+</mapper>
